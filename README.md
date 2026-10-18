@@ -11,7 +11,7 @@ A pixel-art platformer where every level is a production bug.</p>
   <img alt="HTML5 Canvas" src="https://img.shields.io/badge/HTML5-Canvas-FF5A4E?style=flat-square">
   <img alt="No dependencies" src="https://img.shields.io/badge/dependencies-0-3CCB8A?style=flat-square">
   <img alt="No build step" src="https://img.shields.io/badge/build-none-3CC7D1?style=flat-square">
-  <img alt="Size" src="https://img.shields.io/badge/size-~125KB-B48CFF?style=flat-square">
+  <img alt="Size" src="https://img.shields.io/badge/size-~220KB-B48CFF?style=flat-square">
   <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-F2B24B?style=flat-square">
 </p>
 
@@ -49,16 +49,83 @@ Every level follows the same four beats, which is also how you'd answer the ques
 
 Beat a world's boss to unlock the next one. Each world adds a new ability.
 
-<p align="center"><img src="press/worlds.svg" alt="World map with six worlds: Redis open, RabbitMQ, Kafka, Databases, Observability and System Design locked" width="100%"></p>
+<p align="center"><img src="press/worlds.svg" alt="World map with six worlds: Redis, RabbitMQ, Kafka, Databases, Observability and System Design" width="100%"></p>
 
-| World | Topics | Status |
+| World | Topics | Levels |
 |---|---|---|
-| 1. Redis | TTL, locks, idempotency, rate limits, hot keys, breakers | ✅ Playable, 8 levels |
-| 2. RabbitMQ | Routing, acks, dead letters, prefetch, outbox | 🚧 Planned |
-| 3. Kafka | Partitions, consumer groups, offsets, replay | 🚧 Planned |
-| 4. Databases | Indexes, locks, deadlocks, migrations, replicas | 🚧 Planned |
-| 5. Observability | p99, traces, cardinality, SLOs | 🚧 Planned |
-| 6. System Design | Everything at once, at 100M users | 🚧 Planned |
+| 1. Redis | TTL, locks, idempotency, rate limits, hot keys, breakers | ✅ 7 + boss |
+| 2. RabbitMQ | Routing, acks, dead letters, prefetch, outbox | ✅ 5 + boss |
+| 3. Kafka | Partitions, consumer groups, offsets, rebalancing, replay | ✅ 5 + boss |
+| 4. Databases | Indexes, lost updates, deadlocks, migrations, replicas | ✅ 5 + boss |
+| 5. Observability | p99, traces, cardinality, SLOs, health checks | ✅ 5 + boss |
+| 6. System Design | Caching, queues, sharding, retries, multi-region | ✅ 5 + boss |
+
+**38 levels in total.** In worlds 2–6 every level is an incident: you predict, the incident starts and a pressure meter rises, and you race to the **fix station** to pull one of three levers. Only one is the right fix. The wrong ones fail with what would really happen in production.
+
+<details>
+<summary><b>World 2: RabbitMQ</b></summary>
+
+| # | Level | The bug | The right fix |
+|---|---|---|---|
+| 1 | Unroutable | A direct exchange silently drops keys with no binding | Topic binding `order.created.*` + mandatory publishing |
+| 2 | Auto-Ack | A consumer crash loses every in-flight message | Manual ack after the work commits |
+| 3 | Poison Message | `nack(requeue = true)` loops forever and blocks the queue | Reject to a dead-letter queue after 3 tries |
+| 4 | Prefetch Hog | One consumer hoards 10,000 unacked messages | `basic.qos` prefetch = 10 |
+| 5 | Dual Write | Crash between DB commit and publish | Transactional outbox + relay |
+| 6 | Queue Kraken | Boss: 7 questions | |
+</details>
+
+<details>
+<summary><b>World 3: Kafka</b></summary>
+
+| # | Level | The bug | The right fix |
+|---|---|---|---|
+| 1 | Out of Order | Keyless events for one order spread across partitions | Produce with `key = orderId` |
+| 2 | Idle Consumers | 6 consumers, 3 partitions: half do nothing | More partitions (parallelism = partitions) |
+| 3 | Commit Too Soon | Auto-commit before processing skips messages on crash | Commit after processing, idempotent handler |
+| 4 | Rebalance Storm | 500 records × 1 s exceeds `max.poll.interval.ms` | Smaller polls + cooperative rebalancing |
+| 5 | Replay | A consumer bug wrote 2 days of bad data | Reset offsets to a timestamp and replay |
+| 6 | Log Leviathan | Boss: 7 questions | |
+</details>
+
+<details>
+<summary><b>World 4: Databases</b></summary>
+
+| # | Level | The bug | The right fix |
+|---|---|---|---|
+| 1 | Full Scan | `WHERE email = ?` scans 50M rows | `CREATE INDEX` (read the EXPLAIN) |
+| 2 | Lost Update | Two read-modify-writes, €30 vanishes | `SET balance = balance - 30` (atomic) |
+| 3 | Deadlock | Two transfers lock rows in opposite order | Lock in id order + retry error 1213 |
+| 4 | Big Migration | `ALTER TABLE` at peak blocks every write | gh-ost online change, expand/contract |
+| 5 | Stale Read | Users read their own write from a lagging replica | Read-your-writes from the primary |
+| 6 | Index Ogre | Boss: 7 questions | |
+</details>
+
+<details>
+<summary><b>World 5: Observability</b></summary>
+
+| # | Level | The bug | The right fix |
+|---|---|---|---|
+| 1 | The Average Lies | Average 80 ms, but 40% of pages hit a 4 s call | Histograms, alert on p99 |
+| 2 | Lost in Microservices | 8 services, no way to follow one request | Propagate trace context (OpenTelemetry) |
+| 3 | Cardinality Bomb | A `user_id` label creates 80M series | Bounded labels; IDs go in logs, traces, exemplars |
+| 4 | Alert Fatigue | 20 cause-based pages a night, a real outage missed | Page on SLO burn rate |
+| 5 | Probe Cascade | Liveness checks the DB, so a blip restarts every pod | Liveness = process, readiness = dependencies |
+| 6 | Pager Wraith | Boss: 7 questions | |
+</details>
+
+<details>
+<summary><b>World 6: System Design</b></summary>
+
+| # | Level | The bug | The right fix |
+|---|---|---|---|
+| 1 | Launch Day | 200k reads/s hit the primary | CDN + Redis cache-aside |
+| 2 | Flash Sale | 50k synchronous checkouts in a minute | Accept, enqueue, process async |
+| 3 | One Big Table | Writes exceed one primary | Shard by `hash(user_id)` |
+| 4 | Retry Storm | 3 layers × 3 retries = 27× load | Backoff + jitter, retry budget, breaker |
+| 5 | Region Down | 3 AZs, one region, all dark | Second region, replicated data, tested failover |
+| 6 | Architect Titan | Final boss: 8 questions | |
+</details>
 
 ## Screenshots
 
@@ -117,7 +184,9 @@ Opening `index.html` directly also works, but the service worker (offline mode) 
 ```
 index.html            page shell, styles, touch pad, service-worker registration
 engine.js             physics, rendering, audio, input, menus, progress (window.CR)
-world1.js             World 1: 8 levels, journal cards, Explain-it prompts
+world1.js             World 1: 8 hand-built Redis levels, journal cards, Explain-it
+kit.js                level kit: layout generator, incident levels, scenes, bosses
+world2.js … world6.js RabbitMQ, Kafka, Databases, Observability, System Design
 front.js              title screen, pixel logo, world map, settings
 sw.js                 offline cache (stale-while-revalidate)
 manifest.webmanifest  PWA manifest
@@ -131,16 +200,27 @@ press/                README art, cover and screenshots
 
 ### Adding a world
 
+Worlds 2–6 are pure content on top of `kit.js`. An incident level is one object:
+
 ```js
-CR.addWorld({
-  id: "w2",
-  name: "World 2 · RabbitMQ",
-  levels: [ /* level objects, last one with boss: true */ ],
-  journal: { /* levelId: { title, body, code, say } */ }
-});
+CR.kit.incident({
+  id: "x1", num: 1, name: "Hot Partition", concept: "Partition skew",
+  intro: "…", sceneSign: "…", alarm: "…",
+  meterLabel: "Lag", meterFail: "What happened if you were too slow",
+  predict: { q: "…", opts: ["…", "…", "…"], a: 1, why: "…" },
+  scene: { type: "log", mode: "skew", title: "topic: clicks" },  // queue | log | db | chart | arch
+  levers: [
+    { label: "The right fix", right: true, msg: "…" },
+    { label: "A tempting wrong fix", msg: "…", fail: "Why it fails in production" },
+    { label: "Another wrong fix", msg: "…", fail: "…" }
+  ],
+  say: "The sentence to use in the interview."
+})
 ```
 
-Load the file after `world1.js` in `index.html` and add the world's entry to `META` in `front.js`. It unlocks once the World 1 boss is beaten.
+Bosses use `CR.kit.boss({ id, num, name, label, color, dark, QS: [...] })`. Register the world with `CR.addWorld({ id, name, tagline, levels, journal, prompts })`, load the file in `index.html` and add it to `META` in `front.js`. Layouts are generated deterministically from the level id, so every level is the same on every play.
+
+Every level is tested by a fixed-timestep bot that plays it start to finish: normal mode, hard mode, and pulling a wrong lever (which must fail).
 
 ## License
 

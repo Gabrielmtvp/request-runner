@@ -480,7 +480,7 @@ const clearLevel = CR.clearLevel = () => {
   const labels = def.boss ? ["Cleared", "No wrong answers", "No hearts lost"] : ["Prediction right", "No hearts lost", "Every cache hit"];
   const newStars = stars.map((v,i) => v && !s.stars[i]);
   s.stars = s.stars.map((v,i) => v || stars[i]);
-  if(!s.best || L.time < s.best) s.best = L.time;
+  const tm = Math.max(.01, L.time); if(!s.best || tm < s.best) s.best = tm;
   if(L.hard) s.hard = true;
   if(pr && (s.pred === null || s.pred === undefined)) s.pred = right;
   persist();
@@ -503,5 +503,6 @@ const clearLevel = CR.clearLevel = () => {
 };
 
 CR.togglePause = togglePause;
+CR._step = step;   // used by the automated level tests
 CR.start = () => { updateHelp(); CR.title(); requestAnimationFrame(frame) };
 })();

@@ -387,9 +387,11 @@ const PROMPTS = [
   {tag:"r7", q:"Redis goes down at peak traffic. What happens to your app, and how should it behave?", ref:"Long default timeouts make every request wait, workers exhaust, the app stalls. Use short timeouts (~100ms) and a circuit breaker: after N failures open and skip Redis instantly (fail open to the DB for cache use, with DB protection), half-open probe to recover. Decide per use case: idempotency/locks may need fail closed unless the DB enforces it."}
 ];
 let samplePromise = null;
+const curW = () => CR.worlds.find(w => w.id === CR.G.world) || CR.worlds[0];
+const PR = () => curW().prompts || PROMPTS;
 CR.explainPanel = () => {
   const cl = new Set(Object.keys(CR.save.levels).filter(k => CR.save.levels[k].best));
-  const opts = PROMPTS.map((p,i) => `<option value="${i}">${cl.has(p.tag) ? "" : "🔒 "}${CR.esc(LEVELS.find(l => l.id === p.tag).concept)}</option>`).join("");
+  const opts = PR().map((p,i) => `<option value="${i}">${cl.has(p.tag) ? "" : "🔒 "}${CR.esc(curW().levels.find(l => l.id === p.tag).concept)}</option>`).join("");
   return `<div class="explain">
     <p class="muted">Answer like you would in the interview: 3–5 sentences, with the trade-off and a number. Claude grades it like an interviewer.</p>
     <div class="exrow"><label for="ex-sel" class="exl">Question</label><select id="ex-sel">${opts}</select></div>
@@ -402,14 +404,14 @@ CR.explainPanel = () => {
 };
 CR.explainBind = root => {
   const sel = root.querySelector("#ex-sel"), q = root.querySelector("#ex-q"), ans = root.querySelector("#ex-ans"), out = root.querySelector("#ex-out"), note = root.querySelector("#ex-note"), gradeB = root.querySelector("#ex-grade");
-  const show = () => { const p = PROMPTS[+sel.value]; q.textContent = p.q; out.innerHTML = ""; try{ ans.value = sessionStorage.getItem("cr-ans-" + p.tag) || "" }catch(e){ ans.value = "" } };
+  const show = () => { const p = PR()[+sel.value]; q.textContent = p.q; out.innerHTML = ""; try{ ans.value = sessionStorage.getItem("cr-ans-" + p.tag) || "" }catch(e){ ans.value = "" } };
   sel.onchange = show; show();
-  ans.oninput = () => { try{ sessionStorage.setItem("cr-ans-" + PROMPTS[+sel.value].tag, ans.value) }catch(e){} };
-  root.querySelector("#ex-ref").onclick = () => { out.innerHTML = `<div class="exres"><b>A strong answer covers</b><p>${CR.esc(PROMPTS[+sel.value].ref)}</p></div>` };
+  ans.oninput = () => { try{ sessionStorage.setItem("cr-ans-" + PR()[+sel.value].tag, ans.value) }catch(e){} };
+  root.querySelector("#ex-ref").onclick = () => { out.innerHTML = `<div class="exres"><b>A strong answer covers</b><p>${CR.esc(PR()[+sel.value].ref)}</p></div>` };
   samplePromise = samplePromise || (window.claude && window.claude.use ? window.claude.use("sample").catch(() => null) : Promise.resolve(null));
   samplePromise.then(s => { if(!s){ gradeB.hidden = true; note.textContent = "Grading needs Claude, which is available when this game is opened in Claude. Compare with the strong answer meanwhile." } });
   gradeB.onclick = async () => {
-    const p = PROMPTS[+sel.value], a = ans.value.trim();
+    const p = PR()[+sel.value], a = ans.value.trim();
     if(a.length < 30){ note.textContent = "Write at least a couple of sentences first."; return }
     const s = await samplePromise; if(!s){ return }
     gradeB.disabled = true; note.textContent = ""; out.innerHTML = `<div class="exres"><b>Thinking…</b></div>`;
@@ -447,5 +449,5 @@ Reply with only JSON, like:
   };
 };
 
-CR.addWorld({ id:"w1", name:"World 1 · Redis", levels:LEVELS, journal:JOURNAL });
+CR.addWorld({ id:"w1", name:"World 1 · Redis", levels:LEVELS, journal:JOURNAL, prompts:PROMPTS });
 })();

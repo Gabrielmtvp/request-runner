@@ -6,7 +6,7 @@ const ov = document.getElementById("ov");
 
 const META = [
   {id:"w1", name:"Redis", tag:"Caches under pressure", color:"#FF5A4E", topics:"TTL, locks, idempotency, rate limits, hot keys, breakers", ability:"Cache dash"},
-  {id:"w2", name:"RabbitMQ", tag:"Messages that must not get lost", color:"#FF8A3D", topics:"Routing, acks, dead letters, prefetch, outbox", ability:"Ack: confirm checkpoints"},
+  {id:"w2", name:"RabbitMQ", tag:"Messages that must not get lost", color:"#FF8A3D", topics:"Routing, acks, dead letters, prefetch, outbox"},
   {id:"w3", name:"Kafka", tag:"The log never forgets", color:"#8D90FF", topics:"Partitions, consumer groups, offsets, replay"},
   {id:"w4", name:"Databases", tag:"Where incidents end up", color:"#3CC7D1", topics:"Indexes, locks, deadlocks, migrations, replicas"},
   {id:"w5", name:"Observability", tag:"Find it before the players do", color:"#B48CFF", topics:"p99, traces, cardinality, SLOs"},
