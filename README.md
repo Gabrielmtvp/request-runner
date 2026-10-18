@@ -8,6 +8,10 @@
 A pixel-art platformer where every level is a production bug.</p>
 
 <p align="center">
+  <a href="https://request-runner-lake.vercel.app"><img alt="Play now" src="https://img.shields.io/badge/%E2%96%B6%20PLAY%20NOW-request--runner--lake.vercel.app-FF5A4E?style=for-the-badge"></a>
+</p>
+
+<p align="center">
   <img alt="HTML5 Canvas" src="https://img.shields.io/badge/HTML5-Canvas-FF5A4E?style=flat-square">
   <img alt="No dependencies" src="https://img.shields.io/badge/dependencies-0-3CCB8A?style=flat-square">
   <img alt="No build step" src="https://img.shields.io/badge/build-none-3CC7D1?style=flat-square">
@@ -159,6 +163,8 @@ Beat a world's boss to unlock the next one. Each world adds a new ability.
 **Assists** (Settings): 3, 5 or 7 hearts · 70–100% game speed · music and sound toggles · reduced motion · rebindable keys. Assists still earn stars, because the point is the concepts, not precise jumping.
 
 It works on phones in landscape and can be installed as a PWA ("Add to Home Screen") for offline play.
+
+**Play it in the browser:** https://request-runner-lake.vercel.app (desktop or phone in landscape; installable as an app).
 
 ## Run it locally
 
