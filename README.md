@@ -23,18 +23,18 @@ A pixel-art platformer where every level is a production bug.</p>
 
 You are **Pip**, a request fighting for a `200 OK`. Instead of reading about cache stampedes and stolen locks, you live through them: the bridge of cached keys vanishes in one second, 500 requests stampede into MySQL, worker B steals your lock. Then you fix it the way you would at work.
 
-It was built for engineers preparing for senior backend interviews, and for anyone who wants to see why "just add a cache" is never the whole answer.
+It was built for backend engineers who want to really understand these systems, and for anyone who wants to see why "just add a cache" is never the whole answer.
 
 ## How a level works
 
-Every level follows the same four beats, which is also how you'd answer the question in an interview:
+Every level follows the same four beats, which is also how you'd explain the problem to your team:
 
 | Beat | What happens | Example (Mass Expiry) |
 |---|---|---|
 | **1. Predict** | Before the bug hits, you commit to what will happen. | *10,000 keys share `EX 3600`. What happens at minute 60?* |
 | **2. Live it** | The bug plays out in the level. | The whole bridge of keys expires at once and you fall into the database. |
 | **3. Fix it** | You apply the real fix as a game mechanic. | Pull the **TTL jitter** lever. Now only small gaps open. |
-| **4. Say it** | You get the one sentence to use in the interview. | *"TTL plus random jitter spreads expiry, so the database never takes every miss at once."* |
+| **4. Say it** | You get the one sentence that explains it. | *"TTL plus random jitter spreads expiry, so the database never takes every miss at once."* |
 
 ## World 1: Redis
 
@@ -47,7 +47,7 @@ Every level follows the same four beats, which is also how you'd answer the ques
 | 5 | Rate Limit | Fixed vs sliding window | Bots fit 10 guesses into 1 second at the window boundary | Sliding window on a sorted set, atomic in Lua |
 | 6 | Hot Key | One key, one node | Node 2 melts at 95% CPU while the others idle | In-process L1 cache, or split the key across slots |
 | 7 | Redis Down | Circuit breaker | Every `GET` waits 2 s for a dead Redis | 100 ms timeouts, breaker opens, half-open probe |
-| 8 | Interview Golem | Boss | 9 interview questions | Hit the right answer block; missed questions come back first next time |
+| 8 | Cache Golem | Boss | 9 questions | Hit the right answer block; missed questions come back first next time |
 
 ## The world map
 
@@ -137,8 +137,8 @@ Beat a world's boss to unlock the next one. Each world adds a new ability.
 |---|---|
 | ![The TTL bridge over the database](press/shot-bridge.png) | ![The stampede queue outside MySQL](press/shot-stampede.png) |
 | **Mass Expiry:** the bridge of cached keys over the database | **The Stampede:** requests queue while you hold the `SET NX` lock |
-| ![Hot key melting node 2](press/shot-hotkey.png) | ![Interview Golem boss fight](press/shot-boss.png) |
-| **Hot Key:** one node melts, the others idle | **Interview Golem:** jump into the right answer |
+| ![Hot key melting node 2](press/shot-hotkey.png) | ![Cache Golem boss fight](press/shot-boss.png) |
+| **Hot Key:** one node melts, the others idle | **Cache Golem:** jump into the right answer |
 
 ## What makes it stick
 
@@ -148,7 +148,7 @@ Beat a world's boss to unlock the next one. Each world adds a new ability.
 - **Journal cards** unlock per level, with the real commands and Lua you'd write.
 - **Mastery** tracks each concept from stars, hard mode, boss accuracy and explanations, and points out your weakest one.
 - **Spaced review:** questions you miss against the boss come back first.
-- **Explain it:** write a 3–5 sentence interview answer and compare it with a strong reference answer. When the game is opened inside Claude, Claude also grades it out of 10.
+- **Explain it:** write a 3–5 sentence explanation and compare it with a strong reference answer. When the game is opened inside Claude, Claude also grades it out of 10.
 
 ## Controls and assists
 
@@ -220,7 +220,7 @@ CR.kit.incident({
     { label: "A tempting wrong fix", msg: "…", fail: "Why it fails in production" },
     { label: "Another wrong fix", msg: "…", fail: "…" }
   ],
-  say: "The sentence to use in the interview."
+  say: "The one sentence that explains it."
 })
 ```
 

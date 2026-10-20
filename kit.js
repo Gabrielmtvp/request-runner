@@ -125,7 +125,7 @@ kit.boss = cfg => ({
     rect(x + 56, y + 116, 48, 10, "#0B1020"); txt(cfg.label, x + 80, y + 20, "#0B1020", 13, "center");
     rect(x - 6, y + 70, 16, 50, d); rect(x + 150, y + 70, 16, 50, d) },
   hud(L){ const n = cfg.hp || 6; return [[cfg.short || "Boss", "♦".repeat(Math.max(0, L.hp)) + "◇".repeat(n - Math.max(0, L.hp)), COL.amber]] },
-  lesson(L){ return L.missedNow.length ? "Review: " + [...new Set(L.missedNow)].join(" · ") : "No mistakes. You'd pass this round." }
+  lesson(L){ return L.missedNow.length ? "Review: " + [...new Set(L.missedNow)].join(" · ") : "No mistakes. Clean round." }
 });
 
 /* ---------- scenes: background props that show the incident getting worse or healthy ---------- */

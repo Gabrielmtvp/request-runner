@@ -492,7 +492,7 @@ const clearLevel = CR.clearLevel = () => {
     <div class="statrow"><span class="st"><span>time</span>${L.time.toFixed(1)}s</span><span class="st"><span>attempts</span>${L.attempts}</span>${def.boss ? "" : `<span class="st"><span>cache hits</span>${L.hits}/${L.coins.length}</span>`}</div>
     ${pr ? `<p><b class="${right ? "res-ok" : "res-bad"}">${right ? "Your prediction was right." : "Your prediction was off."}</b> You said "${esc(pr.opts[L.predictChoice ?? 0])}". ${esc(pr.why)}</p>` : ""}
     ${lesson ? `<p class="muted">${esc(lesson)}</p>` : ""}
-    <div class="say"><small>Say this in the interview</small>${esc(def.say)}</div>
+    <div class="say"><small>Say it like this</small>${esc(def.say)}</div>
     ${unlockNote ? `<p class="unlock">🔓 ${esc(unlockNote)}</p>` : ""}
     <div class="btns">${next >= 0 ? `<button class="btn pri" id="o-next">▶ Next: ${esc(levels[next].name)}</button>` : `<button class="btn pri" id="o-explain">Explain it to Claude</button><button class="btn" id="o-map">World map</button>`}
       ${!def.boss && !L.hard ? `<button class="btn" id="o-hard">Try hard mode</button>` : ""}<button class="btn" id="o-again">↻ Replay</button><button class="btn" id="o-menu">Level select</button></div></div>`;
