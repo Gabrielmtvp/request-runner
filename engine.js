@@ -20,6 +20,7 @@ const save = (() => { try{ return JSON.parse(localStorage.getItem(SAVE_KEY)) || 
 save.levels = save.levels || {}; save.missed = save.missed || []; save.qstats = save.qstats || {}; save.explain = save.explain || {};
 function persist(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(save)) }catch(e){} }
 CR.save = save; CR.persist = persist;
+const track = CR.track = (name, data) => { try{ window.va && window.va("event", { name, data }) }catch(e){} };
 
 /* ---------- settings ---------- */
 const DEFAULT_KEYS = { left:["arrowleft","a"], right:["arrowright","d"], jump:[" ","arrowup","w"], dash:["shift","x","k"] };
@@ -172,6 +173,7 @@ function loadLevel(i, hard = false){
   def.boss && def.startBoss && def.startBoss(L);
   setMode("play");
   if(hard) say("Hard mode: " + (def.hardNote || "less room for mistakes"), COL.amber, 3.5);
+  track("level_start", { level: def.id, world: def.world, hard });
 }
 CR.loadLevel = loadLevel;
 function setMode(m){ G.mode = m; ov.classList.toggle("hidden", m === "play"); ov.classList.toggle("front", m === "title") }
@@ -468,7 +470,7 @@ function togglePause(){
 }
 const fail = CR.fail = reason => {
   if(G.mode !== "play") return; setMode("fail"); sfx.bad();
-  const L = G.L;
+  const L = G.L; track("level_fail", { level: L.def.id, hard: L.hard });
   ov.innerHTML = `<div class="card"><div class="eyebrow">503 Service Unavailable</div><h2 class="red">Request failed</h2><p>${esc(reason)}</p>
     <div class="btns"><button class="btn pri" id="o-retry">↻ Retry</button><button class="btn" id="o-menu">Level select</button></div></div>`;
   $("#o-retry").onclick = () => loadLevel(L.idx, L.hard); $("#o-menu").onclick = () => menu();
@@ -483,7 +485,7 @@ const clearLevel = CR.clearLevel = () => {
   const tm = Math.max(.01, L.time); if(!s.best || tm < s.best) s.best = tm;
   if(L.hard) s.hard = true;
   if(pr && (s.pred === null || s.pred === undefined)) s.pred = right;
-  persist();
+  persist(); track("level_clear", { level: def.id, world: def.world, hard: L.hard, stars: stars.filter(Boolean).length, prediction: right === null ? "none" : String(right) });
   if(newStars.some(Boolean)) setTimeout(sfx.star, 500);
   const lesson = def.lesson ? def.lesson(L) : "", levels = allLevels(), next = L.idx + 1 < levels.length && levels[L.idx + 1].world === def.world ? L.idx + 1 : -1;
   const unlockNote = def.boss && CR.unlockedAfter ? CR.unlockedAfter(def.world) : "";

@@ -181,6 +181,11 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;touch-acti
   <div class="help" id="help"></div>
 </div>
 
+<script>
+/* Vercel Web Analytics: page views (and custom events on plans that support them). Only loads on Vercel, so itch.io and local copies stay clean. */
+window.va = window.va || function(){ (window.vaq = window.vaq || []).push(arguments) };
+if(/\.vercel\.app$/.test(location.hostname)){ const s = document.createElement("script"); s.defer = true; s.src = "/_vercel/insights/script.js"; document.head.appendChild(s) }
+</script>
 <script src="engine.js"></script>
 <script src="world1.js"></script>
 <script src="kit.js"></script>
